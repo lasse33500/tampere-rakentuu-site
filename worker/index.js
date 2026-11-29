@@ -67,7 +67,7 @@ export const SOURCES = [
     dateLine: /^(?:(?:ma|ti|ke|to|pe|la|su)\.?\s+)?(\d{1,2})\.(\d{1,2})\.(20\d\d)$/i,
     venue: () => 'Bar Kotelo', addr: 'Sammonkatu 50' },
 ];
-export const VERSION = '2026-11-27a';
+export const VERSION = '2026-11-29a';
 const UA = 'MansessaNyt/0.1 (+https://mansessa.fi/nyt; tapahtumakooste, haku kerran 3 tunnissa)';
 const MB_UA = 'MansessaNyt/0.1 ( https://mansessa.fi/nyt ; lasse33500@gmail.com )';
 const TTL = 3 * 3600;
@@ -797,6 +797,7 @@ function aboutPage(lang) {
 </body></html>`;
 }
 let SEO = null;
+let SEOTXT = null;
 async function seoPage(env, url, key) {
   if (!SEO) { try { const r = await env.ASSETS.fetch(new Request(url.origin + '/data/seo.json')); SEO = r.ok ? await r.json() : {}; } catch { SEO = {}; } }
   const m = SEO[key]; if (!m) return null;
@@ -811,6 +812,11 @@ async function seoPage(env, url, key) {
     .replace(/(<meta property="og:url" content=")[^"]*/, `$1${can}`)
     .replace(/<link rel="alternate" hreflang="[^"]*" href="[^"]*">\s*/g, '')
     .replace('<head>', `<head><script>if(!location.hash)history.replaceState(null,'','/#${key}'+location.search)</script>`);
+  // Sama teksti kuin sovelluksen sivupaneelissa (tarina/esittely) suoraan HTML:ään hakukoneita varten; selain poistaa sen heti,
+  // ja sovellus näyttää saman sisällön paneelissa. data/seo_text.json tekee tools/seo_index.py (29.11.2026).
+  if (SEOTXT === null) { try { const r2 = await env.ASSETS.fetch(new Request(url.origin + '/data/seo_text.json')); SEOTXT = r2.ok ? await r2.json() : {}; } catch { SEOTXT = {}; } }
+  const body = SEOTXT[key];
+  if (body && h.includes('</body>')) h = h.replace('</body>', `<article id="seotext" lang="fi">${body}</article><script>document.getElementById('seotext').remove()</script></body>`);
   return new Response(h, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
 
