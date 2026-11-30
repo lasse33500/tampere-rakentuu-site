@@ -67,7 +67,7 @@ export const SOURCES = [
     dateLine: /^(?:(?:ma|ti|ke|to|pe|la|su)\.?\s+)?(\d{1,2})\.(\d{1,2})\.(20\d\d)$/i,
     venue: () => 'Bar Kotelo', addr: 'Sammonkatu 50' },
 ];
-export const VERSION = '2026-11-29a';
+export const VERSION = '2026-11-30a';
 const UA = 'MansessaNyt/0.1 (+https://mansessa.fi/nyt; tapahtumakooste, haku kerran 3 tunnissa)';
 const MB_UA = 'MansessaNyt/0.1 ( https://mansessa.fi/nyt ; lasse33500@gmail.com )';
 const TTL = 3 * 3600;
@@ -726,7 +726,8 @@ const hkiOffset = date => { try { const m = /GMT([+-]\d+)/.exec(new Intl.DateTim
 const KIND_FI = { Keikka: 'Keikka', Klubi: 'Klubi-ilta', Teatteri: 'Teatteri', Urheilu: 'Urheilu' };
 let SRC_BY_NAME_ = null;
 const SRC_BY_NAME = { get: n => (SRC_BY_NAME_ ||= new Map(SOURCES.map(s => [s.name, s]))).get(n) };
-export function jsonLd(events) {
+const KIND_EN = { Keikka: 'Gig', Klubi: 'Club night', Teatteri: 'Theatre', Urheilu: 'Sports' };
+export function jsonLd(events, lang = 'fi') {
   const td = todayHelsinki(), lim = shiftDays(td, 14);
   const TYPE = { Keikka: 'MusicEvent', Klubi: 'MusicEvent', Teatteri: 'TheaterEvent', Urheilu: 'SportsEvent' };
   const list = (events || []).filter(e => e.date >= td && e.date <= lim && e.title && e.url).slice(0, 150).map(e => {
@@ -737,7 +738,10 @@ export function jsonLd(events) {
     const plc = e.venue || e.place || '', src = SRC_BY_NAME.get(e.source);
     o.endDate = e.date;
     o.image = ['https://mansessa.fi/img/og-2025.jpg'];
-    o.description = `${KIND_FI[e.kind] || 'Tapahtuma'}: ${e.title}${plc ? ' – ' + plc : ''}, Tampere ${e.date.split('-').reverse().map(Number).join('.')}${e.start ? ' klo ' + e.start.replace(':', '.') : ''}.`;
+    const dm = e.date.split('-').reverse().map(Number).join('.');
+    o.description = lang === 'en'
+      ? `${KIND_EN[e.kind] || 'Event'}: ${e.title}${plc ? ' – ' + plc : ''}, Tampere, ${dm}${e.start ? ' at ' + e.start : ''}.`
+      : `${KIND_FI[e.kind] || 'Tapahtuma'}: ${e.title}${plc ? ' – ' + plc : ''}, Tampere ${dm}${e.start ? ' klo ' + e.start.replace(':', '.') : ''}.`;
     o.organizer = { '@type': 'Organization', name: e.source || plc, ...(src ? { url: src.site } : {}) };
     // esiintyjä kaikille (Search Console 25.11.: myös muut kuin keikat); esiintyjiä ei eritellä, joten nimenä tapahtuman nimi
     o.performer = { '@type': o['@type'] === 'SportsEvent' ? 'SportsTeam' : 'PerformingGroup', name: e.title };
@@ -747,6 +751,23 @@ export function jsonLd(events) {
     return o;
   });
   return '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@graph': list }).replace(/</g, '\\u003c') + '</script>';
+}
+// Hakukoneille: tulevat tapahtumat tavallisena HTML-listana (30.11.2026: Google jätti /nyt/en/ indeksoimatta, kun lista syntyy vasta selaimessa).
+// Selain poistaa listan heti, ja sivun oma JavaScript näyttää saman sisällön.
+const WD_FI = ['su', 'ma', 'ti', 'ke', 'to', 'pe', 'la'], WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+export function staticList(events, lang = 'fi') {
+  const en = lang === 'en', td = todayHelsinki();
+  const list = (events || []).filter(e => e.date >= td && e.title).sort((a, b) => (a.date + (a.start || '')).localeCompare(b.date + (b.start || ''))).slice(0, 60);
+  if (!list.length) return '';
+  const li = list.map(e => {
+    const [y, m, d] = e.date.split('-').map(Number), wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    const when = `${(en ? WD_EN : WD_FI)[wd]} ${d}.${m}.${e.start ? (en ? ' ' + e.start : ' klo ' + e.start.replace(':', '.')) : ''}`;
+    const kind = (en ? KIND_EN : KIND_FI)[e.kind] || (en ? 'Event' : 'Tapahtuma');
+    const name = e.url ? `<a href="${escH(e.url)}">${escH(e.title)}</a>` : escH(e.title);
+    return `<li>${when} – ${name} (${kind.toLowerCase()}, ${escH(e.venue || e.place || '')})</li>`;
+  }).join('');
+  const h = en ? 'Upcoming gigs and events in Tampere' : 'Tulevat keikat ja tapahtumat Tampereella';
+  return `<section id="seolist" lang="${en ? 'en' : 'fi'}"><h2>${h}</h2><ul>${li}</ul></section><script>document.getElementById('seolist').remove()</script>`;
 }
 // Manse Nytin oma Tietoa ja yhteystiedot -sivu (Lasse 24.11.: ei historiasivun Tietoa-näkymää)
 function aboutPage(lang) {
@@ -830,7 +851,7 @@ export default {
     if (p === '/nyt/en/about/') return new Response(aboutPage('en'), { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
     if (p === '/nyt/en/') {
       let html = PAGE_EN;
-      try { if (env.NYT) { const d = JSON.parse(await env.NYT.get('events') || 'null'); if (d) html = PAGE_EN.replace('</head>', jsonLd(d.events) + '\n</head>'); } } catch {}
+      try { if (env.NYT) { const d = JSON.parse(await env.NYT.get('events') || 'null'); if (d) html = PAGE_EN.replace('</head>', jsonLd(d.events, 'en') + '\n</head>').replace('</body>', staticList(d.events, 'en') + '</body>'); } } catch {}
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600' } });
     }
     if (p === '/nyt/tietoa') return Response.redirect(url.origin + '/nyt/tietoa/', 301);
@@ -838,7 +859,7 @@ export default {
     if (p === '/nyt/') {
       // hakukoneille: tulevat tapahtumat schema.org-muodossa (JSON-LD), jotta ne voivat näkyä Googlen tapahtumahauissa
       let html = PAGE;
-      try { if (env.NYT) { const d = JSON.parse(await env.NYT.get('events') || 'null'); if (d) html = PAGE.replace('<!--JSONLD-->', jsonLd(d.events)); } } catch {}
+      try { if (env.NYT) { const d = JSON.parse(await env.NYT.get('events') || 'null'); if (d) html = PAGE.replace('<!--JSONLD-->', jsonLd(d.events)).replace('</body>', staticList(d.events) + '</body>'); } } catch {}
       return new Response(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=600' } });
     }
     if (p === '/nyt/api/probe') { // kehitystyökalu: näyttää tunnetun lähdesivun rakenteen (ei avoin välityspalvelin)
