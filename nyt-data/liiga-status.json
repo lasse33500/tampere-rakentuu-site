@@ -1,17 +1,17 @@
 {
- "run": "2026-12-14T10:55:03.605Z",
- "today": "2026-12-14",
+ "run": "2026-12-15T16:54:50.706Z",
+ "today": "2026-12-15",
  "season": 2027,
  "tours": {
   "runkosarja": {
    "http": 200,
    "type": "application/json",
-   "bytes": 2490249,
+   "bytes": 2493830,
    "head": "[{\"id\":2701274,\"season\":2027,\"start\":\"2026-09-01T15:30:00Z\",\"end\":\"2026-09-01T12:28:08Z\",\"homeTeam\":{\"teamId\":\"292293444",
    "games": 544,
    "tampere": 64,
-   "tampereFuture": 35,
-   "sample": "{\"id\":2701539,\"start\":\"2026-12-15T16:30:00Z\",\"started\":false,\"ended\":false,\"home\":[\"teamId\",\"teamPlaceholder\",\"teamName\",\"goals\",\"timeOut\",\"goalEvents\",\"powerplayInstances\",\"powerplayGoals\",\"shortHandedInstances\",\"shortHandedGoals\",\"ranking\",\"gameStartDateTime\",\"logos\"],\"homeName\":\"Ilves\",\"away\":\"HPK\"}",
+   "tampereFuture": 34,
+   "sample": "{\"id\":2701546,\"start\":\"2026-12-17T16:30:00Z\",\"started\":false,\"ended\":false,\"home\":[\"teamId\",\"teamPlaceholder\",\"teamName\",\"goals\",\"timeOut\",\"goalEvents\",\"powerplayInstances\",\"powerplayGoals\",\"shortHandedInstances\",\"shortHandedGoals\",\"ranking\",\"gameStartDateTime\",\"logos\"],\"homeName\":\"Ilves\",\"away\":\"KooKoo\"}",
    "upcoming": 35
   }
  }
