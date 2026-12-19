@@ -1,18 +1,18 @@
 {
- "run": "2026-12-18T02:35:03.307Z",
- "today": "2026-12-18",
+ "run": "2026-12-19T02:26:16.214Z",
+ "today": "2026-12-19",
  "season": 2027,
  "tours": {
   "runkosarja": {
    "http": 200,
    "type": "application/json",
-   "bytes": 2522549,
+   "bytes": 2551681,
    "head": "[{\"id\":2701274,\"season\":2027,\"start\":\"2026-09-01T15:30:00Z\",\"end\":\"2026-09-01T12:28:08Z\",\"homeTeam\":{\"teamId\":\"292293444",
    "games": 544,
    "tampere": 64,
-   "tampereFuture": 33,
-   "sample": "{\"id\":2701553,\"start\":\"2026-12-18T17:30:00Z\",\"started\":false,\"ended\":false,\"home\":[\"teamId\",\"teamPlaceholder\",\"teamName\",\"goals\",\"timeOut\",\"goalEvents\",\"powerplayInstances\",\"powerplayGoals\",\"shortHandedInstances\",\"shortHandedGoals\",\"ranking\",\"gameStartDateTime\",\"logos\"],\"homeName\":\"Tappara\",\"away\":\"KalPa\"}",
-   "upcoming": 33
+   "tampereFuture": 32,
+   "sample": "{\"id\":2701568,\"start\":\"2026-12-26T15:00:00Z\",\"started\":false,\"ended\":false,\"home\":[\"teamId\",\"teamPlaceholder\",\"teamName\",\"goals\",\"timeOut\",\"goalEvents\",\"powerplayInstances\",\"powerplayGoals\",\"shortHandedInstances\",\"shortHandedGoals\",\"ranking\",\"gameStartDateTime\",\"logos\"],\"homeName\":\"Tappara\",\"away\":\"KooKoo\"}",
+   "upcoming": 32
   }
  }
 }
