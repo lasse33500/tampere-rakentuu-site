@@ -1,0 +1,6 @@
+[
+{"id":"asetukset","pysakki_s":20,"ratikka_min":5,"yhteys":"lasse33500@gmail.com"},
+{"id":"vapaa-1","mainostaja":"Oma mainos","otsikko":"Tämä ratikka on vapaa","teksti":"Kysy: lasse33500@gmail.com","tausta":"#0d7680","vari":"#ffffff","korostus":"#ffd23f","kuva":"","linkki":"","alkaa":"","paattyy":"","paino":3,"kokoteippaus":false,"paikat":["ratikka","pysakki","silta"]},
+{"id":"vapaa-2","mainostaja":"Oma mainos","otsikko":"Näkyisikö yrityksesi täällä?","teksti":"Kysy: lasse33500@gmail.com","tausta":"#ffd23f","vari":"#1c1220","korostus":"#b8142f","kuva":"","linkki":"","alkaa":"","paattyy":"","paino":2,"kokoteippaus":false,"paikat":["pysakki","silta","ratikka"]},
+{"id":"apexpuzzle","mainostaja":"Apex Puzzle","otsikko":"Apex Puzzle","teksti":"Päivän sanapeli: apexpuzzle.com","tausta":"#27306b","vari":"#ffffff","korostus":"#7ee0c3","kuva":"","linkki":"https://apexpuzzle.com","alkaa":"","paattyy":"","paino":2,"kokoteippaus":false,"paikat":["ratikka","pysakki","silta","tulos"]}
+]
