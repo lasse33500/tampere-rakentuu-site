@@ -3,3 +3,5 @@
   Cache-Control: public, max-age=2592000
 /data/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/ratikka/lib/*
+  Cache-Control: public, max-age=604800
