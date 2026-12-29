@@ -1,12 +1,12 @@
 {
- "run": "2026-12-28T03:03:44.724Z",
- "today": "2026-12-28",
+ "run": "2026-12-29T04:47:33.216Z",
+ "today": "2026-12-29",
  "season": 2027,
  "tours": {
   "runkosarja": {
    "http": 200,
    "type": "application/json",
-   "bytes": 2640091,
+   "bytes": 2672068,
    "head": "[{\"id\":2701274,\"season\":2027,\"start\":\"2026-09-01T15:30:00Z\",\"end\":\"2026-09-01T12:28:08Z\",\"homeTeam\":{\"teamId\":\"292293444",
    "games": 544,
    "tampere": 64,
