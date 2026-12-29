@@ -428,8 +428,14 @@ const FOCC={};function focusBld(i){const G=new Set(grpOf(i)),ck=[...G].join(',')
 const SUOC=['#d2c9b8','#c8623f','#7a2414'];
 function suoCls(o){if(!(o.si>=0)||!BSR[o.si])return 0;return /valtakunnallisesti/.test(BSR[o.si][1]||'')?2:1;}
 const focusOn=()=>VIEW==='alue'&&sel>=0&&TAB==='muutos';
-function buildBld(){const g=new Map();for(const o of BL){const key=o.y+'|'+o.c+'|'+suoCls(o);let p=g.get(key);if(!p){p=new Path2D();g.set(key,p);}ringsToPath(o.r,p);}
-  P.bld=[...g].map(([k,p])=>{const [y,c,sc]=k.split('|');return{y:+y,c,s:+sc,p};}).sort((a,b)=>a.y-b.y);}
+let BBGEN=0,BBDONE=false;const BBQ=[];
+function buildBld(){const gen=++BBGEN,g=new Map();let i=0,lastD=0;BBDONE=false;
+  const pub=()=>{P.bld=[...g].map(([k,p])=>{const [y,c,sc]=k.split('|');return{y:+y,c,s:+sc,p};}).sort((a,b)=>a.y-b.y);};
+  const step=()=>{if(gen!==BBGEN)return;const t0=performance.now();
+    while(i<BL.length&&performance.now()-t0<14){const lim=Math.min(BL.length,i+400);for(;i<lim;i++){const o=BL[i];const key=o.y+'|'+o.c+'|'+suoCls(o);let p=g.get(key);if(!p){p=new Path2D();g.set(key,p);}ringsToPath(o.r,p);}}
+    const now=performance.now();if(i>=BL.length||now-lastD>250){lastD=now;pub();draw();}if(i<BL.length)setTimeout(step,0);else{BBDONE=true;while(BBQ.length)try{BBQ.shift()();}catch(e){}}};
+  if(!P.bld)P.bld=[];step();}
+function afterBld(fn){if(BBDONE)setTimeout(fn,0);else BBQ.push(fn);}
 let LMS=[];
 function applyStories(){
   for(const [key,st] of Object.entries(BSTORY)){if(!st.pt||BL.some(o=>o.virt&&bAddr(o)===key.split('|')[0]))continue;const [x,y]=st.pt;
@@ -472,11 +478,11 @@ Promise.all(['base','streets','buildings'].map(n=>fetch('data/'+n+'.json').then(
   BL=blds.b.map(([y,c,di,rings,ci,ka,kr,ai,si])=>({y,y0:y,c,di,r:rings,bb:bbox(rings),ci,ka,kr,ai,si}));
   buildBld();
   LCIMG=new Image();LCIMG.onload=()=>{draw();m3LC();};LCIMG.onerror=()=>{if(LCIMG.src.indexOf(LC.png)<0)LCIMG.src=LC.png;};LCIMG.src=LC.src;
-  fetch('data/green.json').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;DATA.green=g;P.green={f:new Path2D(),p:new Path2D()};for(const k of ['f','p'])for(const pg of g[k])ringsToPath(pg,P.green[k]);draw();if(M3&&M3.getSource&&!M3.getSource('green'))m3Green();}).catch(()=>{});
+  afterBld(()=>fetch('data/green.json').then(r=>r.ok?r.json():null).then(g=>{if(!g)return;DATA.green=g;P.green={f:new Path2D(),p:new Path2D()};for(const k of ['f','p'])for(const pg of g[k])ringsToPath(pg,P.green[k]);draw();if(M3&&M3.getSource&&!M3.getSource('green'))m3Green();}).catch(()=>{}));
   for(let k=0;k<BL.length;k++){const b=BL[k].bb;for(let gx=Math.floor(b[0]/GS);gx<=Math.floor(b[2]/GS);gx++)for(let gy=Math.floor(b[1]/GS);gy<=Math.floor(b[3]/GS);gy++){const key=gx+','+gy;(BG[key]=BG[key]||[]).push(k);}}
   document.getElementById('loading').remove();
   initSearch(); home(false); resize(); legend();
-  fetch('data/paavo.json').then(r=>r.json()).then(pv=>{PAAVO=pv;pv.areas.forEach(a=>{a.p=ringsToPath(a.r);a.bb=bbox(a.r);const sr=a.ser;a.m.kasvu=(sr[2013]&&sr[2024])?Math.round((sr[2024]/sr[2013]-1)*1000)/10:null;const ks=a.ks||{},ik=a.m.ika||[];a.m.ikmuut=(ks[2013]!=null&&ks[2024]!=null)?ks[2024]-ks[2013]:null;a.m.nuoret=a.m.vakiy&&ik.length?Math.round((ik[6]+ik[7]+ik[8])/a.m.vakiy*1000)/10:null;});if(sel>=0)select(sel,true,true);draw();}).catch(()=>{});
+  afterBld(()=>fetch('data/paavo.json').then(r=>r.json()).then(pv=>{PAAVO=pv;pv.areas.forEach(a=>{a.p=ringsToPath(a.r);a.bb=bbox(a.r);const sr=a.ser;a.m.kasvu=(sr[2013]&&sr[2024])?Math.round((sr[2024]/sr[2013]-1)*1000)/10:null;const ks=a.ks||{},ik=a.m.ika||[];a.m.ikmuut=(ks[2013]!=null&&ks[2024]!=null)?ks[2024]-ks[2013]:null;a.m.nuoret=a.m.vakiy&&ik.length?Math.round((ik[6]+ik[7]+ik[8])/a.m.vakiy*1000)/10:null;});if(sel>=0)select(sel,true,true);draw();}).catch(()=>{}));
   Promise.all([fetch('data/stories.json').then(r=>r.json()).catch(()=>({})),fetch('data/themes.json').then(r=>r.json()).catch(()=>({})),fetch('data/rakennukset.json').then(r=>r.json()).catch(()=>({})),fetch('data/arkkitehdit.json').then(r=>r.json()).catch(()=>null),fetch('data/kuvat.json').then(r=>r.json()).catch(()=>null),fetch('data/henkilot.json').then(r=>r.json()).catch(()=>null),fetch('data/muutos.json').then(r=>r.json()).catch(()=>({})),fetch('data/ilmakuvat.json').then(r=>r.json()).catch(()=>({}))]).then(([st,th,rk,ak,dk,hk,mu,il])=>{ILMA=il||{};DKUVAT=dk;HENK=hk;MUUTOS=mu||{};for(const k in GRPC)delete GRPC[k];for(const k in FOCC)delete FOCC[k];for(const k in FDC)delete FDC[k];LOADED2=true;STORIES=st;THEMEDATA=th;BSTORY=rk;ARK=ak;if(ARK)ARK.arch.forEach(a=>a.slug=slug(a.n));i18nData();applyStories();buildPeople();route(true);});
   fetch('data/names.json').then(r=>r.json()).then(n=>{NAMES=n; NAMES.n.forEach(o=>o.push(n.grp[o[3]]||'ma')); ngrpUI(); draw(); if(sel>=0) select(sel,true,true);}).catch(()=>{});
   route(true);
@@ -772,11 +778,21 @@ function legend(){
 
 // ---------- 3D-näkymä (MapLibre GL, rakennukset kerroskorkeuteen) ----------
 let M3=null, M3ON=false, M3KEY='';
-function tm35toLL(x,y){const E=x+316000,N=y+6814000,a=6378137,f=1/298.257222101,n=f/(2-f),e=Math.sqrt(f*(2-f)),k0=.9996;
+function tm35toLLx(x,y){const E=x+316000,N=y+6814000,a=6378137,f=1/298.257222101,n=f/(2-f),e=Math.sqrt(f*(2-f)),k0=.9996;
   const A1=a/(1+n)*(1+n*n/4+n**4/64),h=[n/2-2*n*n/3+37*n**3/96,n*n/48+n**3/15,17*n**3/480,4397*n**4/161280];
   const xi=N/(A1*k0),et=(E-500000)/(A1*k0);let xp=xi,ep=et;for(let j=1;j<=4;j++){xp-=h[j-1]*Math.sin(2*j*xi)*Math.cosh(2*j*et);ep-=h[j-1]*Math.cos(2*j*xi)*Math.sinh(2*j*et);}
   const b=Math.asin(Math.sin(xp)/Math.cosh(ep)),l=Math.asin(Math.tanh(ep)/Math.cos(b));const Q=Math.asinh(Math.tan(b));let q=Q;for(let i=0;i<6;i++)q=Q+e*Math.atanh(e*Math.tanh(q));
   return [27+l*180/Math.PI,Math.atan(Math.sinh(q))*180/Math.PI];}
+let TMF=null;
+function tmFit(){const X0=-15000,X1=45000,Y0=-20000,Y1=35000,S=[];for(let i=0;i<=12;i++)for(let j=0;j<=12;j++){const x=X0+(X1-X0)*i/12,y=Y0+(Y1-Y0)*j/12;S.push([x,y,tm35toLLx(x,y)]);}
+  const cx=(X0+X1)/2,cy=(Y0+Y1)/2,sx=(X1-X0)/2,sy=(Y1-Y0)/2,tf=(u,v)=>[1,u,v,u*u,u*v,v*v,u*u*u,u*u*v,u*v*v,v*v*v];
+  const solve=k=>{const N=10,A=Array.from({length:N},()=>new Float64Array(N+1));for(const [x,y,ll] of S){const f=tf((x-cx)/sx,(y-cy)/sy);for(let r=0;r<N;r++){for(let c=0;c<N;c++)A[r][c]+=f[r]*f[c];A[r][N]+=f[r]*ll[k];}}
+    for(let c=0;c<N;c++){let m=c;for(let r=c+1;r<N;r++)if(Math.abs(A[r][c])>Math.abs(A[m][c]))m=r;[A[c],A[m]]=[A[m],A[c]];for(let r=0;r<N;r++)if(r!==c){const q=A[r][c]/A[c][c];for(let j=c;j<=N;j++)A[r][j]-=q*A[c][j];}}
+    return A.map((row,i)=>row[N]/row[i]);};
+  TMF={cx,cy,sx,sy,X0,X1,Y0,Y1,lo:solve(0),la:solve(1)};}
+function tm35toLL(x,y){if(!TMF)tmFit();const F=TMF;if(x<F.X0||x>F.X1||y<F.Y0||y>F.Y1)return tm35toLLx(x,y);
+  const u=(x-F.cx)/F.sx,v=(y-F.cy)/F.sy,uu=u*u,vv=v*v,uv=u*v,a=F.lo,b=F.la;
+  return [a[0]+a[1]*u+a[2]*v+a[3]*uu+a[4]*uv+a[5]*vv+a[6]*uu*u+a[7]*uu*v+a[8]*u*vv+a[9]*vv*v, b[0]+b[1]*u+b[2]*v+b[3]*uu+b[4]*uv+b[5]*vv+b[6]*uu*u+b[7]*uu*v+b[8]*u*vv+b[9]*vv*v];}
 function ringsLL(rings){return rings.map(r=>{let x=r[0],y=r[1];const o=[tm35toLL(x,y)];for(let i=2;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push(tm35toLL(x,y));}o.push(o[0]);return o;});}
 function m3Holes(rings){const R=rings.map(r=>{let x=r[0],y=r[1];const o=[[x,y]];for(let i=2;i<r.length;i+=2){x+=r[i];y+=r[i+1];o.push([x,y]);}return o;});
   const area=o=>{let a=0;for(let i=0,j=o.length-1;i<o.length;j=i++)a+=(o[j][0]-o[i][0])*(o[j][1]+o[i][1]);return Math.abs(a/2);};
@@ -817,16 +833,23 @@ function treeFeats(F,x,y,ht,conif,hh,props){const r=Math.max(1.3,Math.min(conif?
   const G=['#5f8a3c','#6f9a45','#4f7a35','#7fa650','#577f3a'],GF=['#3f6630','#4a7038','#56783d','#3a5e2c'];
   if(conif){const c=GF[hh%4],cb=ht*.12;tf(0,cb+.5,.28,'#5a4632');for(const [s,e,k] of [[0,.34,1],[.26,.58,.74],[.5,.8,.48],[.74,1,.22]])tf(cb+(ht-cb)*s,cb+(ht-cb)*e,r*k,k<.5?lighten(c,.08):c);}
   else{const c=G[hh%5],cb=ht*.3;tf(0,cb+.6,.32,'#5e4a36');for(const [s,e,k] of [[0,.22,.72],[.18,.62,1],[.58,.86,.8],[.84,1,.45]])tf(cb+(ht-cb)*s,cb+(ht-cb)*e,r*k,s>.5?lighten(c,.1):c);}}
-function m3TreesReal(src,X0,Y0,X1,Y1){const TMAX=MOB.matches?14000:20000,F=[],d=PUUT,T=d.t,occ=new Set();
-  for(let i=0;i<T.length;i+=6){const x=T[i],y=T[i+1];if(x<X0||x>X1||y<Y0||y>Y1)continue;occ.add(Math.floor(x/10)+','+Math.floor(y/10));
-    if(F.length<TMAX*.7){const hh=((x*73856093)^(y*19349663))>>>0;treeFeats(F,x,y,d.H[T[i+3]],T[i+2]===1,hh,{yr:T[i+4],s:T[i+5],hc:T[i+3],ist:T[i+4]});}}
-  const R=PUUR,left=Math.max(0,(TMAX-F.length)/5),step=Math.max(9,Math.sqrt((X1-X0)*(Y1-Y0)*.45/Math.max(1,left))),HT=[0,3,7,12.5,17.5,22];
-  outer:for(let gx=Math.floor(X0/step)*step;gx<X1;gx+=step)for(let gy=Math.floor(Y0/step)*step;gy<Y1;gy+=step){
-    let hh=((gx*73856093)^(gy*19349663))>>>0;hh=(hh^(hh>>>15))>>>0;const x=gx+((hh%1000)/1000-.5)*step*.8,y=gy+(((hh>>>10)%1000)/1000-.5)*step*.8;
+const TTILE=new Map(),TT=400;let TIDX=null,TJOB=0;
+function treeIdx(){TIDX=new Map();const T=PUUT.t;for(let i=0;i<T.length;i+=6){const k=Math.floor(T[i]/TT)+','+Math.floor(T[i+1]/TT);let a=TIDX.get(k);if(!a){a=[];TIDX.set(k,a);}a.push(i);}}
+function treeTile(tx,ty,st){const key=tx+','+ty+','+st;let F=TTILE.get(key);if(F)return F;F=[];const d=PUUT,T=d.t,occ=new Set(),R=PUUR,HT=[0,3,7,12.5,17.5,22];
+  for(const i of TIDX.get(tx+','+ty)||[]){const x=T[i],y=T[i+1];occ.add(Math.floor(x/10)+','+Math.floor(y/10));const hh=((x*73856093)^(y*19349663))>>>0;treeFeats(F,x,y,d.H[T[i+3]],T[i+2]===1,hh,{yr:T[i+4],s:T[i+5],hc:T[i+3],ist:T[i+4]});}
+  const X0=tx*TT,Y0=ty*TT;for(let gx=X0;gx<X0+TT;gx+=st)for(let gy=Y0;gy<Y0+TT;gy+=st){
+    let hh=((gx*73856093)^(gy*19349663))>>>0;hh=(hh^(hh>>>15))>>>0;const x=gx+((hh%1000)/1000-.5)*st*.8,y=gy+(((hh>>>10)%1000)/1000-.5)*st*.8;
     const px=Math.floor((x-R.x0)/R.res),py=Math.floor((R.y1-y)/R.res);if(px<0||py<0||px>=R.w||py>=R.h)continue;const cl=R.a[py*R.w+px];if(!cl)continue;
     if(occ.has(Math.floor(x/10)+','+Math.floor(y/10)))continue;
-    const ht=HT[cl]*(.85+((hh>>>20)%100)/330);treeFeats(F,x,y,ht,((hh>>>8)%10)<(cl>=4?8:cl>=3?6:4),hh,{yr:0});if(F.length>TMAX)break outer;}
-  src.setData({type:'FeatureCollection',features:F});}
+    const ht=HT[cl]*(.85+((hh>>>20)%100)/330);treeFeats(F,x,y,ht,((hh>>>8)%10)<(cl>=4?8:cl>=3?6:4),hh,{yr:0});}
+  if(TTILE.size>400)TTILE.delete(TTILE.keys().next().value);TTILE.set(key,F);return F;}
+function m3TreesReal(src,X0,Y0,X1,Y1){if(!TIDX)treeIdx();const job=++TJOB,TMAX=MOB.matches?14000:20000,z=M3.getZoom(),st=z>=16?10:z>=15?14:20;
+  const cx=(X0+X1)/2,cy=(Y0+Y1)/2,tiles=[];for(let tx=Math.floor(X0/TT);tx<=Math.floor(X1/TT);tx++)for(let ty=Math.floor(Y0/TT);ty<=Math.floor(Y1/TT);ty++)tiles.push([tx,ty,Math.hypot((tx+.5)*TT-cx,(ty+.5)*TT-cy)]);
+  tiles.sort((a,b)=>a[2]-b[2]);let k=0;const out=[];
+  const run=()=>{if(job!==TJOB)return;const t0=performance.now();let n=0;
+    while(k<tiles.length&&out.length<TMAX&&performance.now()-t0<12){const [tx,ty]=tiles[k++];const F=treeTile(tx,ty,st);for(const f of F){if(out.length>=TMAX)break;out.push(f);}n++;}
+    const more=k<tiles.length&&out.length<TMAX;if(!more||(++pass)%3===1)src.setData({type:'FeatureCollection',features:out.slice()});if(more)setTimeout(run,30);};
+  let pass=0;run();}
 let GPOLY=null;
 function m3Trees(){if(!M3||!M3.getSource('trees')||!DATA.green)return;const src=M3.getSource('trees'),z=M3.getZoom();
   if(z<14.2){if(M3.__tk!=='0'){M3.__tk='0';src.setData({type:'FeatureCollection',features:[]});}return;}
