@@ -1523,7 +1523,7 @@ let ed=0,ka=16,kn=0;const kuva=n=>{const raaka=n-ed,dt=Math.min(.05,raaka/1000||
 const kaynnista=d=>{try{jatkaTaiAlku(d)}catch(e){console.warn('Kesken jäänyttä vuoroa ei voitu jatkaa',e);jatkaTaiAlku(null)}
  $('aja').disabled=false;$('aja').textContent=ajaNimi();vikaOhi();ren.setAnimationLoop(kuva)};
 const jatkaTaiAlku=d=>{muoto=HA?HA.m:valittu();
- if(d&&d.kartta===7&&d.G&&['ajo','tauko','kuva'].includes(d.G.tila)&&MUODOT[d.muoto]){asetaMuoto(d.muoto);palautaVaki();G=d.G;G.tila='ajo';nak=d.nak||0;teeLinja();PYS.forEach((p,i)=>{if(i<G.i)p.vaki.forEach(h=>h.visible=false)});nayta(null);hud();maailma(.01);kamera(.01);tauko(true)}else valikko()};
+ if(d&&d.kartta===7&&d.G&&['ajo','tauko','kuva'].includes(d.G.tila)&&MUODOT[d.muoto]){asetaMuoto(d.muoto);palautaVaki();G={...uusiG(),...d.G}/* vanhalla versiolla aloitetusta vuorosta voi puuttua kenttiä */;G.tila='ajo';nak=d.nak||0;teeLinja();PYS.forEach((p,i)=>{if(i<G.i)p.vaki.forEach(h=>h.visible=false)});nayta(null);hud();maailma(.01);kamera(.01);tauko(true)}else valikko()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({G,nak,muoto,kartta:7}));if(hot?.ready)hot.ready(kaynnista);else kaynnista(hot?.data);
 window.peli={URA,TAVOITTEET,avoimet,auki,jakoKuva,jakoTeksti,get HA(){return HA},kamEt,autoM,juoksM,autoEdessa,vaikeus(k){vtaso=k},mk,kaltevuus,kp,kk,RA,RB,KU,kuvaus,raketit,hirviM,cam,sc,kavelijat,HAHMOT,MALLIT,koju,autot,varjoSeuraa,oma,kojeet,NAYT,tr,get G(){return G},get VI(){return VI},get PYS(){return PYS},get VALOT(){return VALOT},MUODOT,vaihe,rajoitus,ovet,kellota,aloita,askel,maailma,kamera,hud,ren,asetaSaa,valikko,ohjaa(k,j){kaasu=k;jarru=j},nakyma(n){nak=n;kalku=true},studio(p){$('bstudio').click();sPaikka=p;kalku=true},piirra(){ren.render(sc,cam)}};
 
