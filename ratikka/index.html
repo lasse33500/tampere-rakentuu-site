@@ -6,7 +6,7 @@
 <meta name="claude:search" content="Selaimessa toimiva 3D-ratikkapeli: aja Tampereen linjaa 3 oikean kartan mukaan, pysähdy pysäkeille, pese ratikka ja vie se varikolle. Viisi säätä, päivän vuoro, urapolku ja vaihtuvat mainospaikat. Tram driving simulator game set in Tampere, Finland.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Aja Tampereen ratikkaa selaimessa. Oikea rata, pysäkit ja kaupunki kartasta, viisi säätä ja varikko. Ilmainen, ei asennusta.">
-<link rel="canonical" href="https://mansessa.fi/ratikka/"><meta property="og:url" content="https://mansessa.fi/ratikka/"><meta property="og:type" content="website"><meta property="og:title" content="Ratikkavuoro Tampere"><meta property="og:description" content="Aja Tampereen ratikkaa selaimessa. Ilmainen, ei asennusta."><meta property="og:image" content="https://mansessa.fi/ratikka/jakokuva.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="fi_FI"><meta name="twitter:card" content="summary_large_image">
+<link rel="modulepreload" href="lib/three.module.min.js"><link rel="modulepreload" href="lib/BufferGeometryUtils.js"><link rel="canonical" href="https://mansessa.fi/ratikka/"><meta property="og:url" content="https://mansessa.fi/ratikka/"><meta property="og:type" content="website"><meta property="og:title" content="Ratikkavuoro Tampere"><meta property="og:description" content="Aja Tampereen ratikkaa selaimessa. Ilmainen, ei asennusta."><meta property="og:image" content="https://mansessa.fi/ratikka/jakokuva.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="fi_FI"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2b1d3a"><link rel="icon" type="image/png" href="kuvake-192.png"><link rel="apple-touch-icon" href="kuvake-180.png"><link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ratikkavuoro"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>@font-face{font-family:Archivo;src:url(lib/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}</style>
@@ -262,7 +262,7 @@ label.kentta{display:block;font-size:14px;font-weight:650}label.kentta input{dis
 <script>
 // Näyttää selkokielisen virheen, jos laite ei tue 3D-grafiikkaa tai lataus katkeaa
 // Syy näkyy pienellä tekstillä, jotta vian voi jäljittää. Jos peli käynnistyykin, vikaOhi poistaa turhan ilmoituksen
-window.vikaOhi=()=>{try{sessionStorage.removeItem('ratikka-haettu')}catch{};const v=document.getElementById('vika');if(v.dataset.laji==='lataus')v.hidden=true};
+window.vikaOhi=()=>{const v=document.getElementById('vika');if(v.dataset.laji==='lataus')v.hidden=true};
 window.vika=(laji,syy)=>{const v=document.getElementById('vika'),y=document.getElementById('vsyy');if(syy){const t=String(syy).slice(0,220);if(v.hidden)y.textContent=t;else if(!y.textContent.includes(t)&&y.textContent.length<600)y.textContent+=(y.textContent?' | ':'')+t}if(!v.hidden&&!(laji==='tuki'&&v.dataset.laji==='lataus'))return;v.dataset.laji=laji;let k;try{k=JSON.parse(localStorage.getItem('ratikka-asetukset')||'{}').kieli}catch{}const fi=(k||(/^fi/i.test(navigator.language||'fi')?'fi':'en'))==='fi',t={
  tuki:fi?['Laite ei tue peliä','Peli tarvitsee 3D-grafiikan (WebGL 2). Päivitä selain tai kokeile toista selainta tai laitetta. Jos selaimessa on säästötila tai laitteistokiihdytys pois päältä, muuta asetusta.']:['This device cannot run the game','The game needs 3D graphics (WebGL 2). Update your browser, or try another browser or device. If hardware acceleration is off, turn it on.'],
  lataus:fi?['Lataus ei onnistunut','Tarkista verkkoyhteys ja yritä uudelleen.']:['Loading failed','Check your connection and try again.'],
@@ -270,17 +270,17 @@ window.vika=(laji,syy)=>{const v=document.getElementById('vika'),y=document.getE
  katko:fi?['Grafiikka katkesi','Laitteen muisti loppui tai näytönohjain käynnistyi uudelleen. Jos tämä toistuu, valitse asetuksista kevyt grafiikka.']:['Graphics stopped','The device ran out of memory or its graphics restarted. If this keeps happening, choose light graphics in settings.']}[laji];v.querySelector('h2').textContent=t[0];v.querySelector('p').textContent=t[1];{const b=v.querySelector('button'),tied=laji==='tiedosto';b.textContent=tied?(fi?'Avaa peli':'Open the game'):fi?'Yritä uudelleen':'Try again';if(tied)b.onclick=()=>{location.href='https://mansessa.fi/ratikka/'}}for(const i of['alku','hud','tkuva','loppu'])document.getElementById(i).hidden=true;v.hidden=false};
 {const kesken=()=>document.getElementById('aja').disabled;let ok=false;try{ok=!!document.createElement('canvas').getContext('webgl2')}catch{}
  const oma=u=>{try{return new URL(u,document.baseURI).href.startsWith(new URL('.',document.baseURI).href)}catch{return true}};// selaimen lisäosien ja sivun ulkopuolisten skriptien viat eivät koske peliä
- // Pelin kirjastot eivät latautuneet: haetaan ne ohi välimuistin ja ladataan sivu kerran uudelleen. Jos se ei auta, näytetään tarkka syy
- const kirjastot=async()=>{if(location.protocol==='file:'){vika('tiedosto');return}
-  const s=(await Promise.all(['three.module.min.js','BufferGeometryUtils.js'].map(async n=>{try{const v=await fetch('lib/'+n,{cache:'reload',signal:AbortSignal.timeout?.(20000)}),l=v.headers.get('content-type')||'?';if(!v.ok)return n+': '+v.status;if(!/javascript/.test(l))return n+': '+l;await v.arrayBuffer();return''}catch(e){return n+': '+(e.message||e)}}))).filter(Boolean);
-  if(!s.length)try{if(!sessionStorage.getItem('ratikka-haettu')){sessionStorage.setItem('ratikka-haettu','1');location.reload();return}}catch{}
-  vika('lataus','Kirjasto ei latautunut: '+(s.join(', ')||'haku onnistui, mutta selain ei käynnistänyt sitä'))};
- if(!ok)vika('tuki');addEventListener('error',e=>{if(!kesken())return;const t=e.target,u=t&&t!==window&&(t.src||t.href);if(u&&!oma(u))return;if(t&&t!==window&&t.tagName!=='SCRIPT')return;if(!u&&!e.message){kirjastot();return}vika('lataus',e.message?e.message+(e.lineno?' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')':''):'Skripti ei latautunut: '+(u?u.split('/').pop():'lib'))},true);addEventListener('unhandledrejection',e=>{if(kesken())vika('lataus',e.reason&&(e.reason.message||e.reason)||'?')});document.getElementById('k').addEventListener('webglcontextlost',e=>{e.preventDefault();vika('katko')});
+ if(!ok)vika('tuki');addEventListener('error',e=>{if(!kesken())return;const t=e.target,u=t&&t!==window&&(t.src||t.href);if(u&&!oma(u))return;if(t&&t!==window&&t.tagName!=='SCRIPT')return;vika('lataus',e.message?e.message+(e.lineno?' ('+String(e.filename||'').split('/').pop()+':'+e.lineno+')':''):'Skripti ei latautunut: '+(u?u.split('/').pop():'lib'))},true);addEventListener('unhandledrejection',e=>{if(kesken())vika('lataus',e.reason&&(e.reason.message||e.reason)||'?')});document.getElementById('k').addEventListener('webglcontextlost',e=>{e.preventDefault();vika('katko')});
  if('serviceWorker'in navigator&&/^https:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 </script>
 <script type="module">
-import * as T from './lib/three.module.min.js';
-import {mergeGeometries,mergeVertices} from './lib/BufferGeometryUtils.js';
+/* Kirjastot haetaan ensin tavallisesti. Jos selain, virustorjunta tai verkko estää .js-tiedostot, ne luetaan sivusta vara.html (tehdään: tee-vara.py). */
+let varaL=null;const vara=()=>varaL||=(async()=>{const v=await fetch('vara.html');if(!v.ok)throw new Error('vara: '+v.status);const h=await v.text(),a=h.indexOf('id="vara">');if(a<0)throw new Error('vara: väärä sisältö');return JSON.parse(h.slice(a+10,h.indexOf('<\/script>',a)))})();
+const kirjastot=async()=>{const K=['lib/three.module.min.js','lib/BufferGeometryUtils.js'];
+ try{return await Promise.all([import('./lib/three.module.min.js'),import('./lib/BufferGeometryUtils.js')])}catch(e){if(location.protocol==='file:'){vika('tiedosto');return new Promise(()=>{})}console.warn('Kirjastot varatiedostosta',e)}
+ try{const d=await vara(),osoite=t=>URL.createObjectURL(new Blob([t],{type:'text/javascript'})),t=osoite(d[K[0]]);return await Promise.all([import(t),import(osoite(d[K[1]].replace('./three.module.min.js',t)))])}
+ catch(e){const s=await Promise.all(K.map(n=>fetch(n,{cache:'reload'}).then(v=>n.split('/').pop()+': '+v.status+' '+(v.headers.get('server')||''),x=>n.split('/').pop()+': '+x.message)));throw new Error('Kirjasto ei latautunut ('+location.hostname+'): '+s.join(', ')+', '+(e.message||e))}};
+const [T,{mergeGeometries,mergeVertices}]=await kirjastot();
 {
 const $=i=>document.getElementById(i),R=Math.random,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const muisti={lue(k,o){try{return JSON.parse(localStorage.getItem('ratikka-'+k))??o}catch{return o}},pane(k,v){try{localStorage.setItem('ratikka-'+k,JSON.stringify(v))}catch{}}};
@@ -288,7 +288,7 @@ const ASET={aani:true,puhe:true,repliikit:true,peilit:true,vasen:false,varjot:!m
 let siemen=7;const r=()=>(siemen=(siemen*16807)%2147483647)/2147483647;
 
 /* ---------- Kartta: © OpenStreetMapin tekijät, ODbL. x itään, z etelään, pisteestä 61.4949 N 23.7696 E; luvut desimetrejä ---------- */
-const hae=async(n,k=3)=>{try{const q=await fetch(n);if(!q.ok)throw new Error(q.status);return await q.json()}catch(e){if(k>1){await new Promise(f=>setTimeout(f,900));return hae(n,k-1)}throw new Error(n+': '+e.message)}};
+const hae=async(n,k=3)=>{try{const q=await fetch(n);if(!q.ok)throw new Error(q.status);return await q.json()}catch(e){if(k>1){await new Promise(f=>setTimeout(f,900));return hae(n,k-1)}if(n!=='mainokset.json')try{return JSON.parse((await vara())[n])}catch{}throw new Error(n+': '+e.message)}};
 const [KARTTA,MAINOKSET,KORK]=await Promise.all([hae('kartta.json'),hae('mainokset.json',1).catch(()=>[]),hae('korkeus.json')]);
 const kaikki=k=>KARTTA.filter(x=>x.k===k),yksi=k=>KARTTA.find(x=>x.k===k),PUU2=yksi('puut2')||{iso:[],keski:[],pois:[],pien:[]},pis=a=>{const o=[];for(let i=0;i<a.length;i+=2)o.push([a[i]/10,a[i+1]/10]);return o};
 const matka=p=>{const m=[0];for(let i=1;i<p.length;i++)m.push(m[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return m};
