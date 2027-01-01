@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Ratikkavuoro Tampere: näin peli on tehty</title>
+<meta name="claude:search" content="Ratikkavuoro Tampere -pelin esittely: kuvia pelistä viidessä säässä, kartta radasta ja yhdeksästä nähtävyydestä sekä vertailu, miltä talot näyttivät pelin ensimmäisessä ja nykyisessä versiossa.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Katso, millaisen Tampereen läpi pelissä ajetaan: kartta, yhdeksän nähtävyyttä, viisi säätä ja talot ennen ja nyt. Ilmainen peli selaimessa.">
+<link rel="canonical" href="https://mansessa.fi/ratikka/esittely">
+<meta property="og:type" content="website"><meta property="og:locale" content="fi_FI"><meta property="og:url" content="https://mansessa.fi/ratikka/esittely">
+<meta property="og:title" content="Ratikkavuoro Tampere: näin peli on tehty"><meta property="og:description" content="Kartta, yhdeksän nähtävyyttä, viisi säätä ja talot ennen ja nyt.">
+<meta property="og:image" content="https://mansessa.fi/ratikka/esittely/jako.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b1d3a"><link rel="icon" type="image/png" href="kuvake-192.png"><link rel="apple-touch-icon" href="kuvake-180.png">
+<style>
+@font-face{font-family:Archivo;src:url(lib/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:dark;--puna:#b8142f;--yo:#2b1d3a;--yo2:#3a2850;--lumi:#fdf7f4;--ink:#241626;--valo:#ffc56b;--him:#cfc0d8;--reuna:max(20px,calc((100vw - 1180px)/2))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--yo);color:var(--lumi);font:450 17px/1.6 Archivo,Arial,sans-serif;overflow-wrap:break-word}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-stretch:118%;font-weight:800;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(38px,6.4vw,76px)}h2{font-size:clamp(28px,3.6vw,42px)}
+a{color:var(--valo)}button{font:inherit;color:inherit;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--valo);outline-offset:3px}
+img{display:block;max-width:100%}
+.aja{display:inline-block;background:var(--puna);color:#fff;text-decoration:none;font-weight:750;font-size:19px;padding:13px 26px;border-radius:12px}
+.aja:hover{background:#cf1c39}
+#alku{position:relative;min-height:min(92svh,860px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:22px var(--reuna) 26px;overflow:hidden}
+#alku picture,#alku picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#alku::after{content:"";position:absolute;inset:0;background:linear-gradient(#1a0f2699,#1a0f2600 48%,#1a0f2600 58%,#1a0f26d9)}
+#alku>div{position:relative;z-index:1}
+.otsa{max-width:680px;display:grid;gap:16px;justify-items:start;text-shadow:0 2px 18px #1a0f26b3}
+.otsa p{font-size:19px;max-width:33em}.otsa .aja{text-shadow:none}
+.saat{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.siru{min-height:44px;padding:8px 17px;border-radius:10px;background:#2b1d3ae0;font-weight:650}
+.siru:hover{background:#4a3466}.siru[aria-pressed=true]{background:var(--lumi);color:var(--ink)}
+main>section{padding:72px var(--reuna) 0;display:grid;gap:24px}
+.joht{display:grid;gap:12px;max-width:660px}.joht p,.him{color:var(--him)}
+.valinta{display:flex;flex-wrap:wrap;gap:8px}.valinta .siru{background:var(--yo2)}.valinta .siru:hover{background:#4a3466}.valinta .siru[aria-pressed=true]{background:var(--lumi)}
+#liuku{--x:50%;position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--yo2)}
+#liuku img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#liuku .vanha{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+#liuku i{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:var(--lumi);pointer-events:none}
+#liuku i::after{content:"";position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--lumi) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23241626' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center/26px no-repeat}
+#liuku span{position:absolute;top:12px;padding:3px 11px;border-radius:8px;background:#2b1d3ae0;font-weight:700;font-size:15px;pointer-events:none}
+#liuku input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+#liuku:has(input:focus-visible){outline:3px solid var(--valo);outline-offset:3px}
+.vieri{overflow-x:auto;margin:0 calc(-1*var(--reuna));padding:0 var(--reuna);scrollbar-color:#6b5584 transparent}
+#kartta{position:relative;width:100%;min-width:1180px;aspect-ratio:3240/1150}
+#kartta>img{width:100%;height:100%;border-radius:14px}
+#kartta svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#kartta text{fill:var(--lumi);font:650 36px Archivo,Arial,sans-serif;paint-order:stroke;stroke:#2b1d3a;stroke-width:11px;stroke-linejoin:round}
+#kartta circle{fill:var(--lumi);stroke:var(--puna);stroke-width:8}
+#kartta button{position:absolute;width:44px;height:44px;margin:-22px;padding:0;background:none;display:grid;place-items:center}
+#kartta button b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--valo);color:var(--ink);font-size:16px;font-weight:800;line-height:1;box-shadow:0 0 0 3px #2b1d3a}
+#kartta button[aria-pressed=true] b{background:var(--lumi);transform:scale(1.25)}
+#nah{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;align-items:center}
+#nah img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:var(--yo2)}
+#nah>div{display:grid;gap:12px;justify-items:start}#nah h3{font-size:27px;line-height:1.15;font-weight:800}#nah p{min-height:3.2em}
+.rivi{display:flex;gap:8px}
+.ohj{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:36px!important}
+.ohj img{border-radius:14px;width:100%;height:auto}
+.loppu{justify-items:start}
+footer{margin-top:80px;padding:28px var(--reuna) 48px;background:#22162f;color:var(--him);font-size:15px;display:grid;gap:10px}footer p{max-width:75ch}
+@media (max-width:760px){main>section{padding-top:56px}#nah,.ohj{grid-template-columns:minmax(0,1fr);gap:18px!important}#nah p{min-height:0}#liuku{aspect-ratio:4/3}.otsa p{font-size:18px}.siru{padding:8px 14px}}
+@media (max-height:520px){h1{font-size:36px}#alku{padding-top:16px;padding-bottom:16px;gap:14px}#alku::after{background:linear-gradient(90deg,#1a0f26d9,#1a0f2699 45%,#1a0f2600 75%)}.otsa{max-width:420px;gap:10px}.otsa p{font-size:16px;line-height:1.45}}
+</style>
+</head>
+<body>
+<header id="alku">
+  <picture><source id="pysty" media="(max-aspect-ratio:1/1)" srcset="esittely/saa-ilta-pysty.webp"><img id="iso" src="esittely/saa-ilta.webp" width="1600" height="900" alt="Punainen ratikka Hatanpään valtatiellä pelissä, taustalla Hotelli Ilves" fetchpriority="high"></picture>
+  <div class="otsa"><h1>Ratikkavuoro Tampere</h1><p>Aja linjaa 3 Sorin aukiolta Hakametsään. Rata, pysäkit ja kadut ovat oikealta kartalta. Peli toimii selaimessa ja on ilmainen.</p><a class="aja" href="index.html">Aja ratikkaa</a></div>
+  <div class="saat" role="group" aria-label="Valitse sää"><button class="siru" data-s="ilta" aria-pressed="true">Talvi-ilta</button><button class="siru" data-s="paiva" aria-pressed="false">Pakkaspäivä</button><button class="siru" data-s="yo" aria-pressed="false">Yö</button><button class="siru" data-s="sumu" aria-pressed="false">Sumu</button><button class="siru" data-s="kesa" aria-pressed="false">Kesä</button></div>
+</header>
+<main>
+<section>
+  <div class="joht"><h2>Talot ennen ja nyt</h2><p>Ensimmäisessä versiossa talot nousivat suoraan kartan pohjista. Sen jälkeen tutuimpia on mallinnettu uudelleen valokuvien ja ilmakuvien avulla. Vedä viivaa sivulle.</p></div>
+  <div class="valinta" role="group" aria-label="Valitse talo" id="parit"></div>
+  <div id="liuku"><img class="uusi" src="esittely/nyt-haarla.webp" width="1280" height="720" alt="" loading="lazy"><img class="vanha" src="esittely/ennen-haarla.webp" width="1280" height="720" alt="" loading="lazy"><span style="left:12px">Ennen</span><span style="right:12px">Nyt</span><i></i><input type="range" min="0" max="100" value="50" aria-label="Kuinka suuri osa näkyy vanhasta versiosta"></div>
+  <p class="him" id="paris" aria-live="polite"></p>
+</section>
+<section>
+  <div class="joht"><h2>Yhdeksän nähtävyyttä radan varrella</h2><p>Kun ajat nähtävyyden ohi, se tallentuu omaan kokoelmaasi. Osa näkyy paremmin paluumatkalla. Valitse numero kartalta.</p></div>
+  <div class="vieri" tabindex="0" role="region" aria-label="Kartta radasta"><div id="kartta"><img src="esittely/kartta.svg" width="3240" height="1150" alt="Kartta: rata kulkee Sorin aukiolta Hämeenkadun, rautatieaseman ja Sammonkadun kautta Hakametsään" loading="lazy"></div></div>
+  <div id="nah"><img width="960" height="540" alt="" loading="lazy"><div aria-live="polite"><h3></h3><p></p></div></div>
+</section>
+<section class="ohj">
+  <img src="esittely/ohjaamo.webp" width="1280" height="720" loading="lazy" alt="Näkymä ohjaamosta Hämeenkadulla: nopeusmittari, reittinäyttö ja sivupeilit">
+  <div class="joht"><h2>Aja ohjaamosta tai takaa</h2><p>Pysähdy merkin kohdalle, pysy aikataulussa ja väistä yllätyksiä. Näkymiä on kolme, ja kadun nimi näkyy kyltissä ajon aikana.</p><p>Vuorot kestävät kahdesta minuutista noin kymmeneen. Vapaassa ajossa ei ole aikataulua.</p></div>
+</section>
+<section class="loppu"><h2>Lähde kierrokselle</h2><a class="aja" href="index.html">Aja ratikkaa</a></section>
+</main>
+<footer>
+  <p>Harrastepeli, ei Nyssen eikä Tampereen Ratikan tuote. Varikko ja pelissä mainostavat yritykset ovat keksittyjä. Osa julkisivuista ja korkeuksista on arvioita.</p>
+  <p>Kartta: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMapin tekijät</a>, ODbL. Korkeudet: EU-DEM, Copernicus. Talojen värien mallina Mapillaryn käyttäjien katukuvat, CC BY-SA. 3D-kirjasto: three.js, MIT.</p>
+  <p><a href="tietosuoja.html">Tietosuoja ja lisenssit</a> · <a href="https://mansessa.fi/">mansessa.fi</a></p>
+</footer>
+<script>
+const $=(q,e=document)=>e.querySelector(q),$$=(q,e=document)=>[...e.querySelectorAll(q)],K='esittely/';
+const paina=(l,b)=>l.forEach(x=>x.setAttribute('aria-pressed',x===b));
+// Sää
+const saat=$$('.saat .siru');
+saat.forEach(b=>b.onclick=()=>{paina(saat,b);$('#pysty').srcset=K+'saa-'+b.dataset.s+'-pysty.webp';$('#iso').src=K+'saa-'+b.dataset.s+'.webp'});
+// Ennen ja nyt
+const PARIT=[['haarla','Haarlan palatsi','Haarlan palatsi sai pylväät, portaat ja kivipinnan. Viereinen tiilitalo on sekin mallinnettu uudelleen.'],['koski','Koskikeskus','Koskikeskus sai lasikatot ja nimensä seinään. Taustalle nousi Hotelli Ilves.'],['silta','Hämeensilta','Hämeensillalle tulivat kiskot, kaiteet ja veistokset.'],['ilves','Hotelli Ilves','Hotelli Ilves sai oikean muodon ja ikkunat.']];
+const pb=PARIT.map(([id,n,t],i)=>{const b=document.createElement('button');b.className='siru';b.textContent=n;b.onclick=()=>{paina(pb,b);$('.vanha').src=K+'ennen-'+id+'.webp';$('.uusi').src=K+'nyt-'+id+'.webp';$('.vanha').alt=n+' pelin ensimmäisessä versiossa';$('.uusi').alt=n+' pelin nykyisessä versiossa';$('#paris').textContent=t};$('#parit').append(b);return b});
+pb[0].click();
+$('#liuku input').oninput=e=>$('#liuku').style.setProperty('--x',e.target.value+'%');
+// Kartta
+const PYS=[['Sorin aukio',473,793,30,14],['Koskipuisto',332,458,0,-32,'middle'],['Rautatieasema',566,423,0,62,'middle'],['Tulli',992,377,0,62,'middle'],['Sammonkatu',1375,365,0,-34,'middle'],['Kaleva',1902,530,0,72,'middle'],['Uintikeskus',2357,690,0,74,'middle'],['Kalevanrinne',2761,868,-20,70,'end'],['Hakametsä',3027,1074,-30,12,'end']];
+const NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('viewBox','0 0 3240 1150');sv.setAttribute('aria-hidden','true');
+for(const [n,x,y,dx,dy,a] of PYS){const c=document.createElementNS(NS,'circle'),t=document.createElementNS(NS,'text');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',15);t.setAttribute('x',x+dx);t.setAttribute('y',y+dy);t.setAttribute('text-anchor',a||'start');t.textContent=n;sv.append(c,t)}
+$('#kartta').append(sv);
+const NAHT=[['koski','Koskikeskus','Avattiin 1988 vanhan Verkatehtaan paikalle.',400,735],['ilves','Hotelli Ilves','Valmistui 1986. Siinä on 18 kerrosta.',275,662],['haarla','Haarlan palatsi','Tehtailija Rafael Haarlan koti vuodelta 1923.',400,570],['silta','Hämeensilta','Kaiteilla on neljä Wäinö Aaltosen veistosta.',170,482],['asema','Tampereen rautatieasema','Valmistui 1936. Kellotorni on 47 metriä korkea.',690,330],['torni','Hotelli Torni','Suomen korkein hotelli: 88 metriä ja 25 kerrosta. Näkyy parhaiten paluumatkalla.',814,598],['tornit','Teiskon tornit','Yksitoista pistetaloa vuosilta 1949–1956. Näkyvät parhaiten paluumatkalla.',1425,262],['sammon','Sammonkatu','Puistokatu vuodelta 1955. Nurmirata tuli 2021.',1640,442],['kirkko','Kalevan kirkko','Raili ja Reima Pietilän kirkko vuodelta 1966.',1790,345]];
+const nb=NAHT.map(([id,n,t,x,y],i)=>{const b=document.createElement('button');b.innerHTML='<b>'+(i+1)+'</b>';b.setAttribute('aria-label',n);b.title=n;b.style.cssText='left:'+x/32.4+'%;top:'+y/11.5+'%';b.onclick=()=>{paina(nb,b);const k=$('#nah img');k.src=K+'nah-'+id+'.webp';k.alt=n+' pelissä';$('#nah h3').textContent=n;$('#nah p').textContent=t};$('#kartta').append(b);return b});
+nb[0].click();
+</script>
+</body>
+</html>
